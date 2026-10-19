@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import AuthPage from "./components/AuthPage";
 import InterviewDashboard from "./InterviewDashboard";
@@ -9,54 +8,49 @@ function App() {
   const [user, setUser] = useState(null);
   const [checkingSession, setCheckingSession] = useState(true);
 
+  useEffect(() => {
+    let active = true;
 
-useEffect(() => {
-  let active = true;
+    const checkSession = async () => {
+      try {
+        const response = await fetch(`${AUTH_URL}/me`, {
+          method: "GET",
+          credentials: "include",
+        });
 
-  const checkSession = async () => {
-    try {
-      const response = await fetch(`${AUTH_URL}/me`, {
-        method: "GET",
-        credentials: "include",
-      });
+        if (!response.ok) {
+          // Logged-out users ke liye 401 expected hai.
+          if (response.status !== 401) {
+            console.error("Session check failed:", response.status);
+          }
+          return;
+        }
 
-      if (!response.ok) {
-        // Logged-out users ke liye 401 expected hai.
-        if (response.status !== 401) {
+        const data = await response.json();
+
+        if (active && data.user) {
+          setUser(data.user);
+        }
+      } catch (error) {
+        if (active) {
           console.error(
-            "Session check failed:",
-            response.status
+            "Could not reach authentication server:",
+            error.message
           );
         }
-        return;
+      } finally {
+        if (active) {
+          setCheckingSession(false);
+        }
       }
+    };
 
-      const data = await response.json();
+    checkSession();
 
-      if (active && data.user) {
-        setUser(data.user);
-      }
-    } catch (error) {
-      if (active) {
-        console.error(
-          "Could not reach authentication server:",
-          error.message
-        );
-      }
-    } finally {
-      if (active) {
-        setCheckingSession(false);
-      }
-    }
-  };
-
-  checkSession();
-
-  return () => {
-    active = false;
-  };
-}, []);
-
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleLogout = async () => {
     try {
