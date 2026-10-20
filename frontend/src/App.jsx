@@ -54,10 +54,13 @@ function App() {
 
   const handleLogout = async () => {
     try {
-      await fetch(`${AUTH_URL}/logout`, {
-        method: "POST",
-        credentials: "include",
-      });
+      await fetch(
+        `${AUTH_URL}/logout`,
+        {
+          method: "POST",
+          credentials: "include",
+        }
+      );
     } catch (error) {
       console.error("Logout request failed:", error.message);
     } finally {
