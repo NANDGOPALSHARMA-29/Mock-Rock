@@ -170,7 +170,10 @@ function AuthPage({ onAuthenticated }) {
               : "New to Mock & Rock?"}
           </span>
 
-          <button type="button" onClick={switchMode}>
+          <button
+            type="button"
+            onClick={switchMode}
+          >
             {isRegister ? "Sign in" : "Create account"}
           </button>
         </div>
