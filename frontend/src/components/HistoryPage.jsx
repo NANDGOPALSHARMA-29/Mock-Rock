@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import "./HistoryPage.css";
 
@@ -49,10 +48,13 @@ function HistoryPage({ onBack }) {
   }, []);
 
   const formatDate = (date) =>
-    new Date(date).toLocaleString("en-IN", {
-      dateStyle: "medium",
-      timeStyle: "short",
-    });
+    new Date(date).toLocaleString(
+      "en-IN",
+      {
+        dateStyle: "medium",
+        timeStyle: "short",
+      }
+    );
 
   return (
     <main className="history-page">
