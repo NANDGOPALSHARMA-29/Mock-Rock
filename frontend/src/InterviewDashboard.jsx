@@ -250,30 +250,31 @@ if (questionNumber === TOTAL_QUESTIONS) {
         </a>
 
         <div className="nav-right">
-  <span className="ai-badge">
-    <span className="status-dot" />
-    AI INTERVIEW STUDIO
-  </span>
+          <span className="ai-badge">
+            <span className="status-dot" />
+            AI INTERVIEW STUDIO
+          </span>
 
-  <span className="user-name">
-    {user?.name}
-  </span>
+          <span className="user-name">
+            {user?.name}
+          </span>
 
-  <button
-    type="button"
-    className="logout-button"
-    onClick={onLogout}
-  >
-    Logout
-  </button>
-  <button
-  type="button"
-  className="logout-button"
-  onClick={() => setShowHistory(true)}
->
-  History
-</button>
-</div>
+          <button
+            type="button"
+            className="logout-button"
+            onClick={onLogout}
+          >
+            Logout
+          </button>
+
+          <button
+            type="button"
+            className="logout-button"
+            onClick={() => setShowHistory(true)}
+          >
+            History
+          </button>
+        </div>
       </header>
 
       <main className="main-content" id="home">
