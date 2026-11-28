@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { ArrowLeft, ArrowRight, ChevronUp } from "lucide-react";
 import "./HistoryPage.css";
 
 const HISTORY_URL = "http://localhost:5000/api/history";
@@ -57,20 +58,24 @@ function HistoryPage({ onBack }) {
     );
 
   return (
-    <main className="history-page">
+    <section className="history-page">
       <div className="history-header">
         <div>
-          <span className="history-eyebrow">YOUR PROGRESS</span>
-          <h1>Interview History</h1>
+          <span className="history-eyebrow">
+            <span>✳</span> YOUR PROGRESS
+          </span>
+          <h1>
+            Interview <span>History</span>
+          </h1>
           <p>Review your previous practice sessions.</p>
         </div>
 
-        <button className="history-back" onClick={onBack}>
-          ← Back to interview
+        <button type="button" className="history-back" onClick={onBack}>
+          <ArrowLeft size={14} /> Back to interview
         </button>
       </div>
 
-      {loading && <p>Loading your interviews...</p>}
+      {loading && <p className="history-loading">Loading your interviews...</p>}
 
       {error && (
         <p className="history-error" role="alert">
@@ -85,8 +90,8 @@ function HistoryPage({ onBack }) {
             Complete your first 3-question interview to see
             your results here.
           </p>
-          <button className="history-primary" onClick={onBack}>
-            Start an interview
+          <button type="button" className="history-primary" onClick={onBack}>
+            Start an interview <ArrowRight size={15} />
           </button>
         </section>
       )}
@@ -114,10 +119,11 @@ function HistoryPage({ onBack }) {
               </div>
 
               <p className="history-average">
-                Average score: {interview.averageScore}/10
+                Average score: <strong>{interview.averageScore}/10</strong>
               </p>
 
               <button
+                type="button"
                 className="history-secondary"
                 onClick={() =>
                   setSelectedInterview(
@@ -127,9 +133,11 @@ function HistoryPage({ onBack }) {
                   )
                 }
               >
-                {selectedInterview?._id === interview._id
-                  ? "Hide scorecard ↑"
-                  : "View scorecard →"}
+                {selectedInterview?._id === interview._id ? (
+                  <>Hide scorecard <ChevronUp size={15} /></>
+                ) : (
+                  <>View scorecard <ArrowRight size={15} /></>
+                )}
               </button>
 
               {selectedInterview?._id === interview._id && (
@@ -139,14 +147,15 @@ function HistoryPage({ onBack }) {
                       className="history-result"
                       key={result.questionNumber}
                     >
-                      <h3>
-                        Question {result.questionNumber}
-                        {" — "}
-                        {result.score === null ||
-                        result.score === undefined
-                          ? "Score unavailable"
-                          : `${result.score}/10`}
-                      </h3>
+                      <div className="history-result-top">
+                        <h3>Question {result.questionNumber}</h3>
+                        <span className="history-result-score">
+                          {result.score === null ||
+                          result.score === undefined
+                            ? "Score unavailable"
+                            : `${result.score}/10`}
+                        </span>
+                      </div>
 
                       <p>
                         <strong>Question:</strong>{" "}
@@ -168,7 +177,7 @@ function HistoryPage({ onBack }) {
           ))}
         </div>
       )}
-    </main>
+    </section>
   );
 }
 
