@@ -21,7 +21,7 @@
 
 const express = require("express");
 
-const {generateQuestion, submitAnswer} = require("../controllers/interviewController");
+const {generateQuestion, submitAnswer, extractResume} = require("../controllers/interviewController");
 
 const router = express.Router();
 
@@ -29,6 +29,7 @@ const { protect } = require("../middleware/authMiddleware");
 
 router.post("/generate", protect, generateQuestion);
 router.post("/answer", protect, submitAnswer);
+router.post("/resume/extract", protect, extractResume);
 
 // router.post("/answer", (req, res) => {
 //   const { question, answer } = req.body;

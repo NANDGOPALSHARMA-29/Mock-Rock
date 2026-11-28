@@ -1,4 +1,5 @@
 import { useState, useRef } from "react";
+import { CheckCircle2, FileText, Upload, X } from "lucide-react";
 import "./App.css";
 import HistoryPage from "./components/HistoryPage";
 
@@ -25,6 +26,57 @@ function InterviewDashboard({ user, onLogout }) {
   const recognitionRef = useRef(null);
 
   const [showHistory, setShowHistory] = useState(false);
+  const [resumeText, setResumeText] = useState("");
+  const [resumeFileName, setResumeFileName] = useState("");
+  const [loadingResume, setLoadingResume] = useState(false);
+  const resumeFileRef = useRef(null);
+
+  const uploadResume = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    setError("");
+    if (!file.name.toLowerCase().endsWith(".pdf") || (file.type && file.type !== "application/pdf")) {
+      setError("Please choose a PDF resume.");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setError("Resume PDF must be 5 MB or smaller.");
+      return;
+    }
+
+    setLoadingResume(true);
+    try {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      let binary = "";
+      const chunkSize = 0x8000;
+      for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+        binary += String.fromCharCode(...bytes.subarray(offset, offset + chunkSize));
+      }
+      const response = await fetch(`${API_URL}/resume/extract`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fileName: file.name, contentBase64: btoa(binary) }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || "Could not read resume.");
+      setResumeText(data.extractedText);
+      setResumeFileName(data.fileName);
+      if (data.truncated) setError("Resume text is long, so only the first part will be used for personalization.");
+    } catch (uploadError) {
+      setResumeText("");
+      setResumeFileName("");
+      setError(uploadError.message || "Could not upload resume.");
+    } finally {
+      setLoadingResume(false);
+    }
+  };
+
+  const removeResume = () => {
+    setResumeText("");
+    setResumeFileName("");
+  };
 
   const startRecording = () => {
     const SpeechRecognition =
@@ -132,7 +184,8 @@ function InterviewDashboard({ user, onLogout }) {
   role,
   experience,
   difficulty,
-  previousResults: interviewResults,
+          previousResults: interviewResults,
+          resumeText,
 }),
       });
 
@@ -357,6 +410,44 @@ if (questionNumber === TOTAL_QUESTIONS) {
             </div>
           </div>
 
+          <div className={`resume-upload ${resumeFileName ? "resume-upload-ready" : ""}`}>
+            <input
+              ref={resumeFileRef}
+              className="resume-file-input"
+              type="file"
+              accept="application/pdf,.pdf"
+              onChange={uploadResume}
+              aria-label="Upload your PDF resume"
+            />
+            {resumeFileName ? (
+              <>
+                <span className="resume-upload-icon"><FileText size={18} /></span>
+                <span className="resume-upload-copy">
+                  <strong><CheckCircle2 size={15} /> Resume added</strong>
+                  <small>{resumeFileName} · details will personalize your questions</small>
+                </span>
+                <button type="button" className="resume-remove" onClick={removeResume} aria-label="Remove resume"><X size={17} /></button>
+              </>
+            ) : (
+              <>
+                <span className="resume-upload-icon"><FileText size={18} /></span>
+                <span className="resume-upload-copy">
+                  <strong>Make it personal with your resume</strong>
+                  <small>{loadingResume ? "Reading your resume..." : "PDF up to 5 MB · projects and skills shape your questions"}</small>
+                </span>
+                <button type="button" className="resume-choose-button" onClick={() => resumeFileRef.current?.click()} disabled={loadingResume}>
+                  {loadingResume ? "Reading..." : <><Upload size={15} /> Upload PDF</>}
+                </button>
+              </>
+            )}
+          </div>
+          {resumeText && (
+            <details className="resume-preview">
+              <summary>Preview extracted resume details</summary>
+              <p>{resumeText}</p>
+            </details>
+          )}
+
           <button
             className="primary-button generate-button"
             onClick={() => {
@@ -365,7 +456,7 @@ if (questionNumber === TOTAL_QUESTIONS) {
   setInterviewCompleted(false);
   generateQuestion();
 }}
-            disabled={loadingQuestion || loadingEvaluation}
+            disabled={loadingQuestion || loadingEvaluation || loadingResume}
           >
             {loadingQuestion ? (
               <>Generating question...</>
@@ -541,7 +632,7 @@ if (questionNumber === TOTAL_QUESTIONS) {
           </p>
 
           <p>
-            Evaluated answers: {scoredResults.length} / 5
+            Evaluated answers: {scoredResults.length} / {TOTAL_QUESTIONS}
           </p>
         </>
       );

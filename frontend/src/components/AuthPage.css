@@ -29,6 +29,8 @@
   gap: 10px;
   font-size: 21px;
   font-weight: 700;
+  color: inherit;
+  text-decoration: none;
 }
 
 .auth-brand-icon {
@@ -154,13 +156,14 @@
   font-size: 13px;
 }
 
-.auth-switch button {
+.auth-switch a {
   border: none;
   background: transparent;
   color: #c4b5fd;
   font: inherit;
   font-weight: 700;
   cursor: pointer;
+  text-decoration: none;
 }
 
 .auth-footer {
