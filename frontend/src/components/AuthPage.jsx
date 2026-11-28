@@ -1,10 +1,11 @@
 import { useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import "./AuthPage.css";
 
 const AUTH_URL = "http://localhost:5000/api/auth";
 
-function AuthPage({ onAuthenticated }) {
-  const [mode, setMode] = useState("login");
+function AuthPage({ mode = "login", onAuthenticated }) {
+  const location = useLocation();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -61,21 +62,15 @@ function AuthPage({ onAuthenticated }) {
     }
   };
 
-  const switchMode = () => {
-    setMode(isRegister ? "login" : "register");
-    setError("");
-    setPassword("");
-  };
-
   return (
     <main className="auth-page">
       <section className="auth-card">
-        <div className="auth-brand">
+        <Link to="/" className="auth-brand">
           <span className="auth-brand-icon">M</span>
           <span>
             Mock <span className="auth-accent">&</span> Rock
           </span>
-        </div>
+        </Link>
 
         <div className="auth-heading">
           <span className="auth-eyebrow">
@@ -170,12 +165,9 @@ function AuthPage({ onAuthenticated }) {
               : "New to Mock & Rock?"}
           </span>
 
-          <button
-            type="button"
-            onClick={switchMode}
-          >
+          <Link to={isRegister ? "/login" : "/signup"} state={location.state}>
             {isRegister ? "Sign in" : "Create account"}
-          </button>
+          </Link>
         </div>
 
         <p className="auth-footer">
