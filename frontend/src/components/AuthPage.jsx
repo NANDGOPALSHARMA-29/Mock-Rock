@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
+import { API_BASE_URL } from "../config";
 import "./AuthPage.css";
 
-const AUTH_URL = "http://localhost:5000/api/auth";
+const AUTH_URL = `${API_BASE_URL}/api/auth`;
 
 function AuthPage({ mode = "login", onAuthenticated }) {
   const location = useLocation();

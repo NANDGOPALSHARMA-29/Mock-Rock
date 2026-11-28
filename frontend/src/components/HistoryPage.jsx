@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, ChevronUp } from "lucide-react";
+import { API_BASE_URL } from "../config";
 import "./HistoryPage.css";
 
-const HISTORY_URL = "http://localhost:5000/api/history";
+const HISTORY_URL = `${API_BASE_URL}/api/history`;
 
 function HistoryPage({ onBack }) {
   const [interviews, setInterviews] = useState([]);

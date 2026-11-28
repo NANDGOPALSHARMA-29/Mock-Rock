@@ -3,8 +3,9 @@ import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router-
 import AuthPage from "./components/AuthPage";
 import InterviewDashboard from "./InterviewDashboard";
 import LandingPage from "./landing/LandingPage";
+import { API_BASE_URL } from "./config";
 
-const AUTH_URL = "http://localhost:5000/api/auth";
+const AUTH_URL = `${API_BASE_URL}/api/auth`;
 
 function ProtectedDashboard({ user, sessionChecked, onLogout }) {
   const location = useLocation();

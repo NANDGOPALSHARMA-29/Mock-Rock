@@ -20,8 +20,9 @@ import {
 } from "lucide-react";
 import "./App.css";
 import HistoryPage from "./components/HistoryPage";
+import { API_BASE_URL } from "./config";
 
-const API_URL = "http://localhost:5000/api/interview";
+const API_URL = `${API_BASE_URL}/api/interview`;
 
 function InterviewDashboard({ user, onLogout }) {
   const [role, setRole] = useState("");
@@ -273,7 +274,7 @@ setInterviewResults(updatedResults);
 if (questionNumber === TOTAL_QUESTIONS) {
   try {
     const saveResponse = await fetch(
-      "http://localhost:5000/api/history",
+      `${API_BASE_URL}/api/history`,
       {
         method: "POST",
         credentials: "include",
